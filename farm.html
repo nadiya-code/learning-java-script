@@ -1,0 +1,71 @@
+<section class="relative h-screen flex flex-col items-center justify-center text-center overflow-hidden">
+  <!-- Animated Background -->
+  <div class="absolute inset-0 bg-gradient-to-br from-green-900 via-black to-green-950 animate-pulse"></div>
+  <canvas id="stars" class="absolute inset-0"></canvas>
+
+  <!-- Animated Heading -->
+  <h1 class="text-6xl md:text-8xl font-extrabold text-green-400 mb-6 animate-pulse">
+    🌍 FarmVerse OS
+  </h1>
+  <p class="text-xl md:text-2xl text-white/80 max-w-2xl mx-auto animate-bounce">
+    The <span class="text-green-300 font-bold">future of farming</span> at your fingertips.
+  </p>
+
+  <!-- Interactive 3D Globe Placeholder -->
+  <div id="globe" class="w-80 h-80 mt-12"></div>
+
+  <!-- CTA -->
+  <a href="#features" 
+     class="mt-10 px-8 py-4 bg-green-500 text-black rounded-full text-lg font-bold 
+            hover:bg-green-400 transition transform hover:scale-110 shadow-xl">
+    🚀 Enter Dashboard
+  </a>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script>
+  // Stars background
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; 
+  canvas.height = window.innerHeight;
+  let stars = Array(200).fill().map(()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2}));
+  function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "white";
+    stars.forEach(s=>{
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,2*Math.PI);
+      ctx.fill();
+      s.y += 0.2; if(s.y>canvas.height) s.y=0;
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // 3D Globe with Three.js
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75,1,0.1,1000);
+  const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const globeDiv = document.getElementById("globe");
+  renderer.setSize(globeDiv.clientWidth,globeDiv.clientHeight);
+  globeDiv.appendChild(renderer.domElement);
+
+  const geometry = new THREE.SphereGeometry(2,64,64);
+  const material = new THREE.MeshStandardMaterial({color:0x22c55e, roughness:0.5, metalness:0.8});
+  const sphere = new THREE.Mesh(geometry,material);
+  scene.add(sphere);
+
+  const light = new THREE.PointLight(0xffffff,1);
+  light.position.set(5,5,5);
+  scene.add(light);
+
+  camera.position.z=5;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    sphere.rotation.y += 0.002;
+    renderer.render(scene,camera);
+  }
+  animate();
+</script>
